@@ -111,6 +111,10 @@ just home [ryuk-tools]  # 构建 standalone HM profile
   - greetd 以空环境启动 greeter，环境变量要在 `default_session.command` 里用 `env` 传。排查时设 `NOCTALIA_GREETER_LOG=stderr`、`WLR_LOG=info`，日志看 `journalctl -b -u greetd` 和 `grep noctalia-greeter`。
   - 外观由 Noctalia 同步（设置 → Security → Noctalia Greeter，可开 Auto-Sync），同步结果写到 `/var/lib/noctalia-greeter`（已持久化）。Nix 的 `settings` 会生成 `greeter.toml`，其中的外观项优先级高于同步结果，所以外观相关的键不要写进 `settings`。
   - 换显示管理器不要用 `just test`（会结束当前会话），改用 `just boot` 加重启；失败时按 `Ctrl+Alt+F2` 或在启动菜单选上一个世代。
+- **VMware 宿主机设置**（新装 VMware 后要检查，客户机侧无需改动）：
+  - 虚拟机设置 → 显示器 → 关闭"拉伸模式"。开着时 VMware 只缩放画面、不发分辨率请求，客户机停在 vmwgfx 默认的 1280x800，画面模糊、比例不对。
+  - 首选项 → Input → "为游戏优化鼠标"设为"从不"。设为"自动"时鼠标要点击才抓取、`Ctrl+Alt` 才释放（推测是 niri 的光标让 VMware 误判为游戏）。
+  - 排查顺序：`niri msg outputs` 看分辨率；`libinput debug-events` 确认事件来自 VMMouse 的 `POINTER_MOTION_ABSOLUTE`；客户机侧正常就去查宿主机设置。Linux 客户机用 open-vm-tools，不要用 VMware 官网的 Tools ISO。
 - **字体**：没有一款字体能同时把中日英都显示对，因为中日共用汉字码位但字形不同。现在的分工是：monospace 用 Maple Mono NF CN（汉字是中文字形）；界面和正文用 Noto Sans CJK SC，Noctalia 也用它；标了 `lang=ja` 的内容由 `fontconfig.localConf` 改用 Noto Sans CJK JP。终端分辨不出语言，日文仍会显示中文字形。验证用 `fc-match "sans-serif:lang=ja"`。
 - **tmux-which-key**（tmux 目前已从配置移除，以后再用时参考）：在 Nix 下跑不起来。原因是每次启动都会重新生成只读的 `init.tmux`，或者尝试往 store 里写文件。备选方案是用 tmux 自带的 `display-menu` 写菜单，放进 dotfiles。
 - **Luvus 更新**：不要用 `luvus update`，改用 `just update-input luvus`。保留 `inputs.nixpkgs.follows`（用户已决定）：上游没有二进制缓存，反正都要本地编译，跟随系统 nixpkgs 可以共用 Rust 工具链；代价是每次更新 nixpkgs 后会重新编译一次。
