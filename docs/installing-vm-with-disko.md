@@ -101,7 +101,7 @@ age 私钥时使用 `./scripts/restore-age-key`。详见[密钥管理](secrets.m
 脚本会从配置求值目标磁盘、显示 `lsblk` 信息，并要求输入完整设备路径后才会清盘：
 
 ```bash
-./scripts/install-nixos
+./scripts/install-nixos nixos
 ```
 
 脚本会自动完成：
@@ -111,7 +111,7 @@ age 私钥时使用 `./scripts/restore-age-key`。详见[密钥管理](secrets.m
 3. 创建只读 `root-blank` 快照；
 4. 提示输入 age 私钥备份口令，并将私钥直接解密到新系统的 `/persist`；
 5. 克隆可直接编辑的 `dotfiles` 工作仓库；
-6. 将本次实际使用的 NixOS 配置工作树复制到新系统；
+6. 用 `nixos-generate-config --no-filesystems` 重新生成本机的 `hardware-configuration.nix`，再将本次实际使用的 NixOS 配置工作树复制到新系统；
 7. 由 sops-nix 解密用户密码哈希并安装 NixOS；
 8. 修正两个工作仓库的所有权并安装 systemd-boot。
 

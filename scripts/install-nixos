@@ -4,10 +4,12 @@ set -Eeuo pipefail
 
 readonly NIXOS_REPOSITORY="git@github.com:aoesun/nixos-config.git"
 readonly DOTFILES_REPOSITORY="https://github.com/aoesun/dotfiles.git"
-readonly HOST="nixos"
 readonly TARGET_ROOT="/mnt"
 readonly ENCRYPTED_AGE_KEY="secrets/age-key.txt.age"
 readonly SOPS_AGE_KEY="persist/var/lib/sops-nix/key.txt"
+
+# The flake output to install, e.g. `scripts/install-nixos laptop`.
+readonly HOST="${1:?usage: install-nixos <host>}"
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -19,12 +21,27 @@ die() {
 [[ $EUID -eq 0 ]] || die "run this installer as root"
 [[ -d /sys/firmware/efi ]] || die "the installer was not booted in UEFI mode"
 [[ -f "$repo_root/flake.nix" ]] || die "cannot find flake.nix at $repo_root"
+[[ -d "$repo_root/hosts/$HOST" ]] || die "no host directory hosts/$HOST"
 [[ -f "$repo_root/$ENCRYPTED_AGE_KEY" ]] || \
   die "missing $repo_root/$ENCRYPTED_AGE_KEY; run scripts/bootstrap-secrets first"
 [[ ! -e "$repo_root/.secrets/age-key.txt" ]] || \
   die "plaintext .secrets/age-key.txt still exists; save it in Bitwarden and remove it first"
 
 export NIX_CONFIG=$'experimental-features = nix-command flakes\n'"${NIX_CONFIG:-}"
+
+# The installer's Nix does not know the host's binary caches yet, so Noctalia
+# would be compiled from source. Reuse the host's own settings; root is a
+# trusted user, so the daemon accepts them.
+host_nix_setting() {
+  nix eval --raw --apply toString \
+    "$repo_root#nixosConfigurations.$HOST.config.nix.settings.$1"
+}
+substituters="$(host_nix_setting extra-substituters)" || \
+  die "cannot evaluate the host's binary caches"
+trusted_keys="$(host_nix_setting extra-trusted-public-keys)" || \
+  die "cannot evaluate the host's binary cache keys"
+NIX_CONFIG+=$'\nextra-substituters = '"$substituters"
+NIX_CONFIG+=$'\nextra-trusted-public-keys = '"$trusted_keys"
 
 disk="$({
   nix eval --raw \
@@ -62,6 +79,12 @@ chmod 0600 "$TARGET_ROOT/$SOPS_AGE_KEY"
 
 printf '\nCloning the editable dotfiles working tree...\n'
 git clone "$DOTFILES_REPOSITORY" "$TARGET_ROOT/home/ryuk/dotfiles"
+
+# Detect this machine's hardware now that the installer runs on it. Disko owns
+# the file systems, so leave them out. Commit the result after the first boot.
+printf '\nGenerating hosts/%s/hardware-configuration.nix...\n' "$HOST"
+nixos-generate-config --no-filesystems --show-hardware-config \
+  > "$repo_root/hosts/$HOST/hardware-configuration.nix"
 
 printf '\nCopying the exact NixOS configuration used by this installation...\n'
 cp -a "$repo_root" "$TARGET_ROOT/home/ryuk/nixos-config"

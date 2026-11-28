@@ -7,7 +7,7 @@
 
     settings = {
       global = {
-        "server string" = "nixos";
+        "server string" = config.networking.hostName;
         "map to guest" = "Bad User";
         "server min protocol" = "SMB2";
       };

@@ -18,9 +18,9 @@ check-all:
 fmt:
     nix fmt
 
-# Build the current NixOS system without activating it.
+# Build this machine's NixOS system (output named after the hostname) without activating it.
 build:
-    nix build .#nixosConfigurations.nixos.config.system.build.toplevel -o result-system
+    nix build ".#nixosConfigurations.$(hostname).config.system.build.toplevel" -o result-system
 
 # Build a standalone Home Manager profile.
 home profile="ryuk":

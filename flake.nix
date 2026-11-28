@@ -71,6 +71,10 @@
         pkg:
         builtins.elem (nixpkgs.lib.getName pkg) [
           "spotify"
+          # hosts/laptop's GTX 1650 (the open kernel module still ships the
+          # unfree userspace driver).
+          "nvidia-x11"
+          "nvidia-settings"
         ];
 
       # Expose upstream flake packages and this repository's own packages
@@ -127,8 +131,13 @@
         };
     in
     {
-      # The output name matches the current hostname, so `--flake .` selects it.
-      nixosConfigurations.nixos = mkSystem ./hosts/nixos;
+      # Output names match the hostnames, so `--flake .` selects the local one.
+      nixosConfigurations = {
+        # VMware guest.
+        nixos = mkSystem ./hosts/nixos;
+        # Dell laptop, dual-booting Windows from its second NVMe.
+        laptop = mkSystem ./hosts/laptop;
+      };
 
       # This uses the same module as the NixOS integration and can be activated
       # on any x86_64 Linux distribution with Home Manager installed.

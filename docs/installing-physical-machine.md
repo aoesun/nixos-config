@@ -118,8 +118,8 @@ nixpkgs 时不要顺手修改它。如果未来从比 26.05 更新的安装介�
 - **sops 密钥**：系统从 `/persist/var/lib/sops-nix/key.txt` 读取 age 私钥，安装前需把它放到
   `/mnt/persist/var/lib/sops-nix/key.txt`（`./scripts/restore-age-key` 可选择安装目标）。
   没有 `/persist` 子卷时，需要同时调整 `modules/core/default.nix` 中的 `sops.age.keyFile`。
-- `scripts/install-nixos` 当前固定安装 `nixos` 输出；实体机用 `nixos-install --flake`
-  手动安装，或先把脚本中的 `HOST` 改为参数。
+- `scripts/install-nixos <主机名>` 适用于任何使用 Disko 布局的主机，会在安装时重新生成该主机的
+  `hardware-configuration.nix`（不含文件系统），首次启动后记得提交生成的版本。
 
 ## 添加 flake 输出
 

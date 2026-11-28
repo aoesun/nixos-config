@@ -4,7 +4,10 @@
 
 ## 环境
 
-- 单主机 flake：`nixosConfigurations.nixos`（hostname 同名，`--flake .` 即可），VMware 客户机，用户 `ryuk`，登录 Shell 为 zsh（保持 emacs keymap，不切 vi 模式；长命令用 `Ctrl+X Ctrl+E` 进 nvim 编辑），终端为 Ghostty。
+- 两台主机，输出名与 hostname 相同（`--flake .` 自动选中本机，`just build` 也按 hostname 选）：
+  - `nixos`：VMware 客户机，运行在 laptop 的 Windows 上。
+  - `laptop`：Dell 笔记本双系统。NixOS 独占 TOSHIBA 512G 盘（disko 按 by-id 寻址，因为 Windows 下 NVMe 编号变过）；Windows 和游戏盘在 SK hynix 1T 盘上，**NixOS 侧永远不要碰这块盘**。Windows 有自己的 ESP，systemd-boot 扫描不到，从 BIOS 的 F12 菜单进。显卡用 PRIME offload：niri 跑在 Intel 核显上，GTX 1650 只在 `nvidia-offload <命令>` 时启用。Windows 已设 `RealTimeIsUniversal=1`，两边都按 UTC 读硬件时钟。
+- 用户 `ryuk`，登录 Shell 为 zsh（保持 emacs keymap，不切 vi 模式；长命令用 `Ctrl+X Ctrl+E` 进 nvim 编辑），终端为 Ghostty。
 - 跟随 `nixos-unstable` 和 Home Manager `master`；`stateVersion` 仍是 `26.05`，不要改。
 - 桌面：只有 niri + Noctalia（KDE/Plasma 已彻底移除，不再保留桌面切换）。登录界面是 greetd + Noctalia Greeter，本机用软件渲染变通（见“踩过的坑”）。**只用 Wayland，不要提 X11 方案。**
 - `EDITOR` / `VISUAL` 为 `nvim`；GUI 编辑器是 Zed（命令 `zeditor`）。
@@ -73,6 +76,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 
 - 标准流程：`just fmt` → `just check` → `just test`（临时激活，重启回旧世代）→ 满意再 `just switch`。`test` / `switch` / `boot` / `clean*` 交给用户执行。
 - 新建的 `.nix` 文件先 `git add`，否则 flake 看不到。
+- 安装用 `scripts/install-nixos <host>`，它会在目标机上重新生成 `hardware-configuration.nix`。`hosts/laptop/hardware-configuration.nix` 在装机前只是占位文件，装完后提交生成的版本。
 - 纯重构用 `nix eval --raw .#nixosConfigurations.nixos.config.system.build.toplevel.drvPath` 前后对比，drvPath 不变即行为不变。
 - 核实选项是否存在：`nix eval .#nixosConfigurations.nixos.options.<路径>.description`；包名先 `nix search` 确认。
 
@@ -120,6 +124,8 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - **Luvus 更新**：不要用 `luvus update`，改用 `just update-input luvus`。保留 `inputs.nixpkgs.follows`（用户已决定）：上游没有二进制缓存，反正都要本地编译，跟随系统 nixpkgs 可以共用 Rust 工具链；代价是每次更新 nixpkgs 后会重新编译一次。
 
 ## 未决与待办
+
+- **laptop 装机**：在安装环境中把 `hosts/laptop/disko-config.nix` 的 by-id 占位符换成实际值（`ls -l /dev/disk/by-id`），用 `lspci -D` 核对 PRIME 的两个 bus ID。BIOS 里关闭 Secure Boot；清掉 A 盘后，删除指向 A 的旧 “Windows Boot Manager” 启动项。装好后在 `/persist` 下检查蓝牙配对是否能跨重启保留。
 
 - **还在 `nix profile` 里的长期依赖**：warpd（niri 键位）、Helix（`hx`，yazi opener）、qBittorrent（yazi opener）。按约定应固化进配置。
 - **统一主题（Stylix）**：以后集中找时间做，不要零散引入。
