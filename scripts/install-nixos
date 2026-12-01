@@ -3,7 +3,9 @@
 set -Eeuo pipefail
 
 readonly NIXOS_REPOSITORY="git@github.com:aoesun/nixos-config.git"
-readonly DOTFILES_REPOSITORY="https://github.com/aoesun/dotfiles.git"
+readonly DOTFILES_REPOSITORY="git@github.com:aoesun/dotfiles.git"
+# Public, and the ISO has no SSH key yet, so clone over HTTPS.
+readonly DOTFILES_CLONE_URL="https://github.com/aoesun/dotfiles.git"
 readonly TARGET_ROOT="/mnt"
 readonly ENCRYPTED_AGE_KEY="secrets/age-key.txt.age"
 readonly SOPS_AGE_KEY="persist/var/lib/sops-nix/key.txt"
@@ -78,7 +80,8 @@ nix shell nixpkgs#age --command \
 chmod 0600 "$TARGET_ROOT/$SOPS_AGE_KEY"
 
 printf '\nCloning the editable dotfiles working tree...\n'
-git clone "$DOTFILES_REPOSITORY" "$TARGET_ROOT/home/ryuk/dotfiles"
+git clone "$DOTFILES_CLONE_URL" "$TARGET_ROOT/home/ryuk/dotfiles"
+git -C "$TARGET_ROOT/home/ryuk/dotfiles" remote set-url origin "$DOTFILES_REPOSITORY"
 
 # Detect this machine's hardware now that the installer runs on it. Disko owns
 # the file systems, so leave them out. Commit the result after the first boot.
