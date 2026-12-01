@@ -54,6 +54,7 @@ secrets/                 # sops 密文与加密的 age 备份；.secrets/ 为明
 - Impermanence 由 host 显式开启（`environment.persistence."/persist".enable = true`），回滚服务在 `modules/core/impermanence.nix`，按 Btrfs label `nixos` 找盘；只有 Disko 布局提供 `root-blank` 快照的主机才能开启。`/` 每次启动重置，需要跨重启的系统状态要加进持久化清单；`/home`、`/nix` 本身持久。
 - 新增服务时检查它在 `/var/lib` 下的状态。通用的放进 core 的清单；只属于某个服务的，在该服务模块里追加 `environment.persistence."/persist".directories`（参考 `samba.nix`）。`DynamicUser` 服务的状态在 `/var/lib/private` 里，已整体持久化。
 - 新加的持久化目录在激活时会被 `/persist` 里的空目录覆盖，现有数据会被隐藏。要保留现有状态，先 `sudo cp -a` 到 `/persist`，再用 `just boot` 加重启生效，不要用 `just test`。
+- 新加的持久化**文件**相反：`/` 上已有同名非空文件时，impermanence 报 `A file already exists at ...` 并失败（`mount-file.bash`），所以也用 `just boot` 加重启。sshd 的 host key 类型由 nixpkgs 默认值决定，新增类型时要同步加进清单。
 - `users.mutableUsers = false`：改登录密码走 sops，`passwd` 无效。
 - 新增 secret：`sops secrets/secrets.yaml` → 在 `modules/core/default.nix` 的 `sops.secrets` 声明 → 扩展 `scripts/restore-sops-secret` 顶部的并行数组。
 - 不读、不打印、不提交 `.secrets/` 下的私钥，也不解密输出 `secrets/`。（用户明确指定的非密钥文件除外。）
