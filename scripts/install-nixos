@@ -100,5 +100,11 @@ nixos-install \
 nixos-enter --root "$TARGET_ROOT" --command \
   'chown -R ryuk:users /home/ryuk/dotfiles /home/ryuk/nixos-config'
 
+# sops-nix runs as root during nixos-install and creates ~/.ssh root-owned, so
+# Home Manager could not link ~/.ssh/config on the first boot. Not recursive:
+# the private key inside is a symlink managed by sops-nix.
+nixos-enter --root "$TARGET_ROOT" --command \
+  'install -d -m 0700 -o ryuk -g users /home/ryuk/.ssh'
+
 printf '\nInstallation completed successfully.\n'
 printf 'Disconnect the ISO, reboot, and log in as ryuk with the password stored in sops.\n'

@@ -121,6 +121,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
   - 排查顺序：`niri msg outputs` 看分辨率；`libinput debug-events` 确认事件来自 VMMouse 的 `POINTER_MOTION_ABSOLUTE`；客户机侧正常就去查宿主机设置。Linux 客户机用 open-vm-tools，不要用 VMware 官网的 Tools ISO。
 - **字体**：没有一款字体能同时把中日英都显示对，因为中日共用汉字码位但字形不同。现在的分工是：monospace 用 Maple Mono NF CN（汉字是中文字形）；界面和正文用 Noto Sans CJK SC，Noctalia 也用它；标了 `lang=ja` 的内容由 `fontconfig.localConf` 改用 Noto Sans CJK JP。终端分辨不出语言，日文仍会显示中文字形。验证用 `fc-match "sans-serif:lang=ja"`。
 - **tmux-which-key**（tmux 目前已从配置移除，以后再用时参考）：在 Nix 下跑不起来。原因是每次启动都会重新生成只读的 `init.tmux`，或者尝试往 store 里写文件。备选方案是用 tmux 自带的 `display-menu` 写菜单，放进 dotfiles。
+- **首次安装的 `~/.ssh`**：sops-nix 以 root 创建 secret 的父目录，安装后 `~/.ssh` 属于 root，Home Manager 写不进 `~/.ssh/config`（读源码推断，未实测）。`scripts/install-nixos` 结尾已改回 ryuk；以后 secret 的 `path` 放进其他家目录时同样要处理。
 - **Luvus 更新**：不要用 `luvus update`，改用 `just update-input luvus`。保留 `inputs.nixpkgs.follows`（用户已决定）：上游没有二进制缓存，反正都要本地编译，跟随系统 nixpkgs 可以共用 Rust 工具链；代价是每次更新 nixpkgs 后会重新编译一次。
 
 ## 未决与待办
