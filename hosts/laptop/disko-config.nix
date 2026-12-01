@@ -4,11 +4,9 @@
   # Disk layout for the laptop's 512 GB TOSHIBA NVMe (disk A). Disk B holds
   # Windows and must never be touched; address A by-id because Windows already
   # swapped the NVMe numbering once, so /dev/nvme0n1 is not a stable name.
-  # Replace the placeholder with the entry from `ls -l /dev/disk/by-id` in the
-  # installer; scripts/install-nixos refuses to run while it does not exist.
   disko.devices.disk.system = {
     type = "disk";
-    device = lib.mkDefault "/dev/disk/by-id/nvme-REPLACE-WITH-TOSHIBA-KBG40ZNS512G";
+    device = lib.mkDefault "/dev/disk/by-id/nvme-KBG40ZNS512G_NVMe_TOSHIBA_512GB_89HPD4E9PQFN";
 
     content = {
       type = "gpt";

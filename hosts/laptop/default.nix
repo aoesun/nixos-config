@@ -70,7 +70,6 @@
         enable = true;
         enableOffloadCmd = true;
       };
-      # TODO: confirm with `lspci -D | grep -E 'VGA|3D'` on the machine.
       intelBusId = "PCI:0:2:0";
       nvidiaBusId = "PCI:1:0:0";
     };

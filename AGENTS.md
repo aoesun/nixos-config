@@ -125,7 +125,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 
 ## 未决与待办
 
-- **laptop 装机**：在安装环境中把 `hosts/laptop/disko-config.nix` 的 by-id 占位符换成实际值（`ls -l /dev/disk/by-id`），用 `lspci -D` 核对 PRIME 的两个 bus ID。BIOS 里关闭 Secure Boot；清掉 A 盘后，删除指向 A 的旧 “Windows Boot Manager” 启动项。装好后在 `/persist` 下检查蓝牙配对是否能跨重启保留。
+- **laptop 装机**：by-id 与 PRIME bus ID 已按实机填好，还没有安装；B 盘 Windows 已确认能独立启动（“Windows-B”）。旧的 “Windows Boot Manager” 的 GUID 对应 B 盘第 1 分区（现为 NTFS 的 Games，不是 A 盘），删掉后从 B 盘启动 Windows 又会自动生成；装好后留意它是否抢到 “Linux Boot Manager” 前面。装好后提交生成的 `hardware-configuration.nix`，并在 `/persist` 下检查蓝牙配对是否能跨重启保留。
 
 - **还在 `nix profile` 里的长期依赖**：warpd（niri 键位）、Helix（`hx`，yazi opener）、qBittorrent（yazi opener）。按约定应固化进配置。
 - **统一主题（Stylix）**：以后集中找时间做，不要零散引入。
