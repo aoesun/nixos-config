@@ -64,11 +64,19 @@
   # under Wayland too; it does not enable an X server.
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
-    # Turing is the oldest generation the open kernel module supports, and
-    # NVIDIA recommends it there.
-    open = true;
-    # Runtime D3: let the dGPU power off while nothing uses it (Turing+).
-    powerManagement.finegrained = true;
+    # The open kernel module only supports Runtime D3 on Ampere and newer, so
+    # on this Turing GPU it would keep the dGPU powered on permanently.
+    open = false;
+    # With GSP firmware (the default on Turing) the driver still reports Runtime
+    # D3 as unsupported; only the proprietary module can run without it.
+    moduleParams.nvidia.NVreg_EnableGpuFirmware = 0;
+    powerManagement = {
+      # Runtime D3: let the dGPU power off while nothing uses it.
+      finegrained = true;
+      # The proprietary module has no kernel suspend notifier; save and restore
+      # GPU state around system suspend through the systemd services instead.
+      enable = true;
+    };
     prime = {
       offload = {
         enable = true;

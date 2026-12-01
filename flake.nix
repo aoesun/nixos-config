@@ -71,8 +71,8 @@
         pkg:
         builtins.elem (nixpkgs.lib.getName pkg) [
           "spotify"
-          # hosts/laptop's GTX 1650 (the open kernel module still ships the
-          # unfree userspace driver).
+          # hosts/laptop's GTX 1650: kernel module and userspace driver.
+          "nvidia-kernel-modules"
           "nvidia-x11"
           "nvidia-settings"
         ];

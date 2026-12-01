@@ -55,6 +55,7 @@ secrets/                 # sops 密文与加密的 age 备份；.secrets/ 为明
 - 新增服务时检查它在 `/var/lib` 下的状态。通用的放进 core 的清单；只属于某个服务的，在该服务模块里追加 `environment.persistence."/persist".directories`（参考 `samba.nix`）。`DynamicUser` 服务的状态在 `/var/lib/private` 里，已整体持久化。
 - 新加的持久化目录在激活时会被 `/persist` 里的空目录覆盖，现有数据会被隐藏。要保留现有状态，先 `sudo cp -a` 到 `/persist`，再用 `just boot` 加重启生效，不要用 `just test`。
 - 新加的持久化**文件**相反：`/` 上已有同名非空文件时，impermanence 报 `A file already exists at ...` 并失败（`mount-file.bash`），所以也用 `just boot` 加重启。sshd 的 host key 类型由 nixpkgs 默认值决定，新增类型时要同步加进清单。
+- **不要休眠到硬盘（hibernate）**：impermanence 的回滚服务没有排在 `systemd-hibernate-resume` 之后，恢复时 `/` 可能已被重建，有损坏文件系统的风险（读配置推断，未实测）；swapfile 只有 8G，也没有配置恢复位置。`CanHibernate` 返回 yes 不代表可用。
 - `users.mutableUsers = false`：改登录密码走 sops，`passwd` 无效。
 - 新增 secret：`sops secrets/secrets.yaml` → 在 `modules/core/default.nix` 的 `sops.secrets` 声明 → 扩展 `scripts/restore-sops-secret` 顶部的并行数组。
 - 不读、不打印、不提交 `.secrets/` 下的私钥，也不解密输出 `secrets/`。（用户明确指定的非密钥文件除外。）
@@ -130,7 +131,9 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - **laptop 装机后**（2026-12-01 已安装，能正常使用，小问题遇到再修）：
   - UEFI 启动项（Dell Inspiron 7590，BIOS 1.22.0）：只保留 NixOS（固件自动生成的 `UEFI: KBG40ZNS512G …`，名称由固件决定）和 `Windows Boot Manager`，失效的项已删，重启后没有再出现。
     - 不要用 `efibootmgr --create` 新建 NixOS 项：实测新建时指向 A 盘 ESP，未进 Windows、只重启一次，GUID 就变成了 B 盘 Games 分区（规则未查明），所以 laptop 关了 `canTouchEfiVariables`，也不要为此改 B 盘分区。F12 选中失效的项会转到 Dell 预启动硬件检测，Cancel 退出即可。
-    - Windows 曾重建 `Windows Boot Manager` 并排到 `BootOrder` 首位，已用 `efibootmgr --bootorder` 把 NixOS 调回首位。待确认：再进一次 Windows 会不会又被抢走。
+    - 默认启动顺序：清理启动项前，从 Windows 重启会再进 Windows（用户观察），换系统按 F12。之后 `BootOrder` 已改为 NixOS 在前，改后还没有从 Windows 重启验证过。
+  - 独显休眠（GTX 1650，Turing，驱动 595）：已实测空闲时断电。两个条件缺一不可：开源内核模块的 RTD3 只支持 Ampere 及以上（README），所以 `open = false`；只换专有模块仍是 Not supported，再加 `NVreg_EnableGpuFirmware=0` 关掉 GSP 才变成 Enabled。升级驱动后用 `/proc/driver/nvidia/gpus/*/power` 和 `/sys/bus/pci/devices/0000:01:00.0/power/runtime_status` 复查，不要用 `nvidia-smi`（会唤醒独显）。niri 虽打开着 NVIDIA 设备，但不妨碍休眠；`nvidia-offload` 用完后也能再次休眠。
+  - 系统睡眠（suspend，s2idle）：专有模块下短时间（约 40 秒）测试正常；长时间睡眠的耗电未测，偏高再考虑 `deep`。
   - 蓝牙：`/var/lib/bluetooth` 已挂载到 `/persist`，配对过设备后再确认能否跨重启保留。
 
 - **还在 `nix profile` 里的长期依赖**：warpd（niri 键位）、Helix（`hx`，yazi opener）、qBittorrent（yazi opener）。按约定应固化进配置。
