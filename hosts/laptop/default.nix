@@ -21,7 +21,11 @@
       # Limit boot entries while keeping enough rollback points.
       configurationLimit = 5;
     };
-    efi.canTouchEfiVariables = true;
+    # This firmware rewrites the partition GUID in boot entries created by the
+    # OS, leaving dead items in the F12 menu, and bootctl would add them back on
+    # update. Boot through the entry the firmware generates for EFI/BOOT instead,
+    # whose loader bootctl still keeps up to date.
+    efi.canTouchEfiVariables = false;
   };
 
   # Windows lives on the other NVMe with its own ESP, which systemd-boot does

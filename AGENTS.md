@@ -77,7 +77,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 
 - 标准流程：`just fmt` → `just check` → `just test`（临时激活，重启回旧世代）→ 满意再 `just switch`。`test` / `switch` / `boot` / `clean*` 交给用户执行。
 - 新建的 `.nix` 文件先 `git add`，否则 flake 看不到。
-- 安装用 `scripts/install-nixos <host>`，它会在目标机上重新生成 `hardware-configuration.nix`。`hosts/laptop/hardware-configuration.nix` 在装机前只是占位文件，装完后提交生成的版本。
+- 安装用 `scripts/install-nixos <host>`，它会在目标机上重新生成 `hardware-configuration.nix`，装完后提交生成的版本。新主机装机前先放占位文件，让配置能求值。
 - 纯重构用 `nix eval --raw .#nixosConfigurations.nixos.config.system.build.toplevel.drvPath` 前后对比，drvPath 不变即行为不变。
 - 核实选项是否存在：`nix eval .#nixosConfigurations.nixos.options.<路径>.description`；包名先 `nix search` 确认。
 
@@ -127,7 +127,11 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 
 ## 未决与待办
 
-- **laptop 装机**：by-id 与 PRIME bus ID 已按实机填好，还没有安装；B 盘 Windows 已确认能独立启动（“Windows-B”）。旧的 “Windows Boot Manager” 的 GUID 对应 B 盘第 1 分区（现为 NTFS 的 Games，不是 A 盘），删掉后从 B 盘启动 Windows 又会自动生成；装好后留意它是否抢到 “Linux Boot Manager” 前面。装好后提交生成的 `hardware-configuration.nix`，并在 `/persist` 下检查蓝牙配对是否能跨重启保留。
+- **laptop 装机后**（2026-12-01 已安装，能正常使用，小问题遇到再修）：
+  - UEFI 启动项（Dell Inspiron 7590，BIOS 1.22.0）：只保留 NixOS（固件自动生成的 `UEFI: KBG40ZNS512G …`，名称由固件决定）和 `Windows Boot Manager`，失效的项已删，重启后没有再出现。
+    - 不要用 `efibootmgr --create` 新建 NixOS 项：实测新建时指向 A 盘 ESP，未进 Windows、只重启一次，GUID 就变成了 B 盘 Games 分区（规则未查明），所以 laptop 关了 `canTouchEfiVariables`，也不要为此改 B 盘分区。F12 选中失效的项会转到 Dell 预启动硬件检测，Cancel 退出即可。
+    - Windows 曾重建 `Windows Boot Manager` 并排到 `BootOrder` 首位，已用 `efibootmgr --bootorder` 把 NixOS 调回首位。待确认：再进一次 Windows 会不会又被抢走。
+  - 蓝牙：`/var/lib/bluetooth` 已挂载到 `/persist`，配对过设备后再确认能否跨重启保留。
 
 - **还在 `nix profile` 里的长期依赖**：warpd（niri 键位）、Helix（`hx`，yazi opener）、qBittorrent（yazi opener）。按约定应固化进配置。
 - **统一主题（Stylix）**：以后集中找时间做，不要零散引入。
