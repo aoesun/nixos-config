@@ -87,6 +87,17 @@
     };
   };
 
+  # Prebuilt CUDA-enabled packages (e.g. rin-room's Blender with Cycles
+  # CUDA/OptiX) from the NixOS CUDA team; cache.nixos.org does not build
+  # unfree CUDA packages, and compiling Blender with CUDA locally takes hours.
+  # Lists merge with the caches in modules/core/nix.nix.
+  nix.settings = {
+    extra-substituters = [ "https://cache.nixos-cuda.org" ];
+    extra-trusted-public-keys = [
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+    ];
+  };
+
   hardware.bluetooth.enable = true;
   # Paired devices and their link keys.
   environment.persistence."/persist".directories = [ "/var/lib/bluetooth" ];
