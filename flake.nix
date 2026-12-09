@@ -11,8 +11,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Follow Noctalia's cache branch so the desktop shell does not need to be
-    # compiled locally on this VM.
+    # Follow Noctalia's cache branch so the desktop shell comes from its binary
+    # cache instead of being compiled locally.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
     disko = {
@@ -54,18 +54,10 @@
   };
 
   outputs =
-    {
+    inputs@{
       self,
       nixpkgs,
       home-manager,
-      noctalia,
-      disko,
-      impermanence,
-      sops-nix,
-      spicetify-nix,
-      rime-ice,
-      luvus,
-      nix-packages,
       ...
     }:
     let
@@ -90,12 +82,12 @@
       overlay =
         final: _prev:
         {
-          luvus = luvus.packages.${system}.default;
-          plymouth-nixos-chase-glitch = nix-packages.packages.${system}.plymouth-nixos-chase-glitch;
+          luvus = inputs.luvus.packages.${system}.default;
+          plymouth-nixos-chase-glitch = inputs.nix-packages.packages.${system}.plymouth-nixos-chase-glitch;
         }
         // import ./packages {
           pkgs = final;
-          inherit spicetify-nix;
+          inherit (inputs) spicetify-nix;
         };
 
       pkgs = import nixpkgs {
@@ -110,8 +102,9 @@
           inherit system;
           specialArgs = {
             nixpkgsInput = nixpkgs;
-            inherit noctalia username;
-            rimeIce = rime-ice;
+            inherit (inputs) noctalia;
+            inherit username;
+            rimeIce = inputs.rime-ice;
           };
           modules = [
             {
@@ -119,11 +112,11 @@
               nixpkgs.overlays = [ overlay ];
             }
             home-manager.nixosModules.home-manager
-            disko.nixosModules.disko
+            inputs.disko.nixosModules.disko
             # Loading the module only declares persistence options. Nothing is
             # persisted or rolled back until a host configures those options.
-            impermanence.nixosModules.impermanence
-            sops-nix.nixosModules.sops
+            inputs.impermanence.nixosModules.impermanence
+            inputs.sops-nix.nixosModules.sops
             hostModule
           ];
         };
@@ -165,7 +158,8 @@
       # This repository's own packages, also reachable as pkgs.<name> through
       # the overlay above.
       packages.${system} = import ./packages {
-        inherit pkgs spicetify-nix;
+        inherit pkgs;
+        inherit (inputs) spicetify-nix;
       };
 
       formatter.${system} = pkgs.nixfmt-tree.override {
