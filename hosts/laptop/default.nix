@@ -28,6 +28,21 @@
     efi.canTouchEfiVariables = false;
   };
 
+  # Boot splash. Without LUKS it only shows between the initrd and greetd, so
+  # it is brief; the quiet settings keep kernel and systemd text off it.
+  boot.plymouth = {
+    enable = true;
+    # The glitch variant adds the red/cyan tear bursts; the plain one only chases.
+    theme = "nixos-chase-glitch";
+    themePackages = [ pkgs.plymouth-nixos-chase-glitch ];
+  };
+  # Plymouth ignores simpledrm, so without early KMS it waits for i915 to load
+  # from the root filesystem and is visible for under a second.
+  boot.initrd.kernelModules = [ "i915" ];
+  # The plymouth module adds "splash" itself.
+  boot.consoleLogLevel = 0;
+  boot.kernelParams = [ "quiet" ];
+
   # Windows lives on the other NVMe with its own ESP, which systemd-boot does
   # not scan; reach it through the firmware boot menu (F12) instead.
 

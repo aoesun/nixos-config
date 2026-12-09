@@ -41,6 +41,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Third-party Plymouth theme for the laptop's boot splash.
+    nix-packages = {
+      url = "github:DanielTallon/nix-packages";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     rime-ice = {
       url = "github:iDvel/rime-ice";
       flake = false;
@@ -59,6 +65,7 @@
       spicetify-nix,
       rime-ice,
       luvus,
+      nix-packages,
       ...
     }:
     let
@@ -84,6 +91,7 @@
         final: _prev:
         {
           luvus = luvus.packages.${system}.default;
+          plymouth-nixos-chase-glitch = nix-packages.packages.${system}.plymouth-nixos-chase-glitch;
         }
         // import ./packages {
           pkgs = final;
