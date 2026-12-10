@@ -13,6 +13,7 @@
     ../../modules/home-manager.nix
     ../../modules/services/mihomo.nix
     ../../modules/services/samba.nix
+    ../../modules/services/podman.nix
   ];
 
   boot.loader = {
