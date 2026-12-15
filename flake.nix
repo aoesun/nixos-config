@@ -80,8 +80,12 @@
       # through pkgs, so NixOS, Home Manager, and the standalone outputs all
       # reference them the same way without extra specialArgs.
       overlay =
-        final: _prev:
+        final: prev:
         {
+          # Not in ./packages: it overrides the nixpkgs package of the same
+          # name, so it needs prev and must not be re-exported from there.
+          # Temporary: remove with the file once glycin#364 is fixed upstream.
+          loupe = import ./packages/loupe.nix { inherit (prev) loupe jq; };
           luvus = inputs.luvus.packages.${system}.default;
           plymouth-nixos-chase-glitch = inputs.nix-packages.packages.${system}.plymouth-nixos-chase-glitch;
         }

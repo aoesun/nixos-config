@@ -27,7 +27,7 @@ home/users/              # 只放用户身份与 stateVersion
 home/modules/            # HM 辅助模块（dotfiles.nix：dotfiles.path 与链接函数）
 home/programs/<名字>.nix # 有实质配置的单个程序，由 profiles/gui.nix 或 tools.nix 导入
 home/profiles/           # 组合：tools（无 GUI）、gui、niri、default = tools + gui
-packages/                # 只放有定制的自有包（目前仅 spotify-spiced），经 overlay 以 pkgs.<名字> 引用
+packages/                # 有定制的自有包（spotify-spiced），经 overlay 以 pkgs.<名字> 引用；loupe.nix 是覆盖 nixpkgs 同名包的补丁，直接在 overlay 里用 prev 导入，不经 default.nix
 software.just            # `just software <name>`：按需装进 nix profile 的软件与 coding agents
 scripts/                 # 交互式安装 / 密钥脚本，需用户在终端运行
 secrets/                 # sops 密文与加密的 age 备份；.secrets/ 为明文（gitignored）
@@ -125,6 +125,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - **字体**：没有一款字体能同时把中日英都显示对，因为中日共用汉字码位但字形不同。现在的分工是：monospace 用 Maple Mono NF CN（汉字是中文字形）；界面和正文用 Noto Sans CJK SC，Noctalia 也用它；标了 `lang=ja` 的内容由 `fontconfig.localConf` 改用 Noto Sans CJK JP。终端分辨不出语言，日文仍会显示中文字形。验证用 `fc-match "sans-serif:lang=ja"`。
 - **tmux-which-key**（tmux 目前已从配置移除，以后再用时参考）：在 Nix 下跑不起来。原因是每次启动都会重新生成只读的 `init.tmux`，或者尝试往 store 里写文件。备选方案是用 tmux 自带的 `display-menu` 写菜单，放进 dotfiles。
 - **首次安装的 `~/.ssh`**：sops-nix 以 root 创建 secret 的父目录，安装后 `~/.ssh` 属于 root，Home Manager 写不进 `~/.ssh/config`（读源码推断，未实测）。`scripts/install-nixos` 结尾已改回 ryuk；以后 secret 的 `path` 放进其他家目录时同样要处理。
+- **Loupe 里 SVG 的中日文显示成方框**：glycin 在 bwrap 沙箱里只为“最后一段是符号链接”的 fontconfig 路径重建原路径；NixOS 的 `/etc/fonts/conf.d` 是符号链接 `/etc/fonts` 下的真目录，沙箱里不存在，字体目录全部丢失，只剩 DejaVu。`packages/loupe.nix` 给 loupe 内嵌的 glycin-core 打了补丁（只要解析后路径不同就加 `--symlink`）。其他用 glycin 的程序（libglycin，GTK 等）没打，遇到再说。排查时打开 SVG 后看 `pgrep -a bwrap` 里有没有 `/etc/fonts/conf.d`。
 - **Luvus 更新**：不要用 `luvus update`，改用 `just update-input luvus`。保留 `inputs.nixpkgs.follows`（用户已决定）：上游没有二进制缓存，反正都要本地编译，跟随系统 nixpkgs 可以共用 Rust 工具链；代价是每次更新 nixpkgs 后会重新编译一次。
 
 ## 未决与待办
@@ -146,6 +147,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - **unfree 白名单**：固化 `claude-code` 之前，要先把它加进 `nixpkgsConfig`。
 - **`docs/` 过时**：没有覆盖 unstable 渠道、`modules/services/`、luvus、mpv、yazi 等。
 - **`run-vmblock-fuse.mount` 启动失败**：属于 open-vm-tools 的上游问题（正在从 fuse 迁移到 fuse3），等上游发布修复，不在本地处理。影响的是 VMware 宿主机和虚拟机之间拖放文件。
+- **glycin 上游**：符号链接问题（见“踩过的坑”的 Loupe 条目）已报 https://gitlab.gnome.org/GNOME/glycin/-/issues/364（2026-12-15）。上游修复并进入 nixpkgs 后删掉 `packages/loupe.nix` 和 overlay 里的 `loupe`。
 - **以后可能做的**：音乐播放器（mpv 不支持滚动歌词）、Satty 标注、Snipaste 类截图工具、`xdg.mime.defaultApplications`。
 
 ## 维护本文件
