@@ -134,7 +134,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
   - UEFI 启动项（Dell Inspiron 7590，BIOS 1.22.0）：只保留 NixOS（固件自动生成的 `UEFI: KBG40ZNS512G …`，名称由固件决定）和 `Windows Boot Manager`，失效的项已删，重启后没有再出现。
     - 不要用 `efibootmgr --create` 新建 NixOS 项：实测新建时指向 A 盘 ESP，未进 Windows、只重启一次，GUID 就变成了 B 盘 Games 分区（规则未查明），所以 laptop 关了 `canTouchEfiVariables`，也不要为此改 B 盘分区。F12 选中失效的项会转到 Dell 预启动硬件检测，Cancel 退出即可。
     - 默认启动顺序：清理启动项前，从 Windows 重启会再进 Windows（用户观察），换系统按 F12。之后 `BootOrder` 已改为 NixOS 在前，改后还没有从 Windows 重启验证过。
-  - 独显休眠（GTX 1650，Turing，驱动 595）：已实测空闲时断电。两个条件缺一不可：开源内核模块的 RTD3 只支持 Ampere 及以上（README），所以 `open = false`；只换专有模块仍是 Not supported，再加 `NVreg_EnableGpuFirmware=0` 关掉 GSP 才变成 Enabled。升级驱动后用 `/proc/driver/nvidia/gpus/*/power` 和 `/sys/bus/pci/devices/0000:01:00.0/power/runtime_status` 复查，不要用 `nvidia-smi`（会唤醒独显）。niri 虽打开着 NVIDIA 设备，但不妨碍休眠；`nvidia-offload` 用完后也能再次休眠。
+  - 独显休眠（GTX 1650，Turing，驱动 620，595 上同样有效）：已实测空闲时断电。两个条件缺一不可：开源内核模块的 RTD3 只支持 Ampere 及以上（README），所以 `open = false`；只换专有模块仍是 Not supported，再加 `NVreg_EnableGpuFirmware=0` 关掉 GSP 才变成 Enabled。升级驱动后用 `/proc/driver/nvidia/gpus/*/power` 和 `/sys/bus/pci/devices/0000:01:00.0/power/runtime_status` 复查，不要用 `nvidia-smi`（会唤醒独显）。niri 虽打开着 NVIDIA 设备，但不妨碍休眠；`nvidia-offload` 用完后也能再次休眠。
   - 系统睡眠（suspend，s2idle）：专有模块下短时间（约 40 秒）测试正常；长时间睡眠的耗电未测，偏高再考虑 `deep`。
   - 蓝牙：`/var/lib/bluetooth` 已挂载到 `/persist`，配对过设备后再确认能否跨重启保留。
 
