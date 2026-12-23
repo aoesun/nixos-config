@@ -148,6 +148,9 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - **`docs/` 过时**：没有覆盖 unstable 渠道、`modules/services/`、luvus、mpv、yazi 等。
 - **`run-vmblock-fuse.mount` 启动失败**：属于 open-vm-tools 的上游问题（正在从 fuse 迁移到 fuse3），等上游发布修复，不在本地处理。影响的是 VMware 宿主机和虚拟机之间拖放文件。
 - **glycin 上游**：符号链接问题（见“踩过的坑”的 Loupe 条目）已报 https://gitlab.gnome.org/GNOME/glycin/-/issues/364（2026-12-15）。上游修复并进入 nixpkgs 后删掉 `packages/loupe.nix` 和 overlay 里的 `loupe`。
+- **`gvfsd-fuse` 开机崩溃，`~/.gvfs` 残留失效挂载**：等上游修复，不在本地处理。开机时 Home Manager 激活用 `dbus-run-session` 写 dconf，会在临时 D-Bus 会话里带起 gvfs 并挂载 `~/.gvfs`，会话一关就段错误。登录后的 `/run/user/1000/gvfs` 不受影响，但访问 `~/.gvfs` 会报 `Transport endpoint is not connected`；碍事时用 `fusermount3 -u ~/.gvfs` 卸载（未实测），下次开机还会出现。与 fuse2/fuse3 无关（已链接 libfuse3）。
+  - gvfs：崩溃已修（https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/358 ，gnome-51 backport 为 !384），截至 2026-12-23 还没有包含它的发布版，1.62.0 仍有问题。
+  - Home Manager：https://github.com/nix-community/home-manager/pull/10293 让激活时不再启动 gvfs，尚未合并。两边任一进入 `flake.lock` 后，用 `coredumpctl list` 和 `findmnt -t fuse.gvfsd-fuse` 复查，正常就删掉本条。
 - **以后可能做的**：音乐播放器（mpv 不支持滚动歌词）、Satty 标注、Snipaste 类截图工具、`xdg.mime.defaultApplications`。
 
 ## 维护本文件
