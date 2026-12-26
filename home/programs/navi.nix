@@ -4,7 +4,7 @@
 
   programs.navi = {
     enable = true;
-    enableZshIntegration = true;
+    enableFishIntegration = true;
   };
 
   xdg.dataFile."navi/cheats/personal".source = config.lib.dotfiles.link "navi";

@@ -16,10 +16,8 @@
 
   networking.networkmanager.enable = true;
 
-  programs.zsh.enable = true;
-
-  # Expose completion definitions for shells managed by Home Manager.
-  environment.pathsToLink = [ "/share/zsh" ];
+  # Needed for a login shell: NixOS environment setup and /etc/shells.
+  programs.fish.enable = true;
 
   # Recreate the account database declaratively on every activation. The
   # password hash is decrypted by sops-nix before users are configured.
@@ -33,7 +31,7 @@
       "networkmanager"
       "wheel"
     ];
-    shell = pkgs.zsh;
+    shell = pkgs.fish;
   };
 
   sops = {

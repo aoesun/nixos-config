@@ -1,11 +1,11 @@
 { pkgs, ... }:
 {
   imports = [
+    ../programs/fish.nix
     ../programs/navi.nix
     ../programs/neovim.nix
     ../programs/ssh.nix
     ../programs/yazi.nix
-    ../programs/zsh.nix
   ];
 
   home.packages = with pkgs; [
@@ -13,7 +13,6 @@
     jq
     just
     luvus
-    tree
     wget
     yq-go
     systemctl-tui
@@ -25,10 +24,16 @@
       # Already the HM default; set explicitly so the dependency is visible
       nix-direnv.enable = true;
     };
+    # Also provides the ls, ll, la, lla and lt aliases; lt replaces `tree`.
+    eza = {
+      enable = true;
+      enableFishIntegration = true;
+      icons = "auto";
+    };
     fastfetch.enable = true;
     fzf = {
       enable = true;
-      enableZshIntegration = true;
+      enableFishIntegration = true;
     };
     git = {
       enable = true;

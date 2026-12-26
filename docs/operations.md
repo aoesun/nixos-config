@@ -81,7 +81,7 @@ nix run home-manager/release-26.05 -- switch --flake .#ryuk        # 或 .#ryuk-
 ```
 
 standalone HM 不创建系统用户、不修改 `/etc/shells`，也不安装桌面和输入法框架：宿主需
-自备 `ryuk` 用户、Zsh 登录 Shell，以及图形会话和 Fcitx5 Rime（若使用 GUI profile）。
+自备 `ryuk` 用户、fish 登录 Shell，以及图形会话和 Fcitx5 Rime（若使用 GUI profile）。
 首次激活若目标路径已有普通文件，先迁移，避免与 HM 链接冲突。
 
 ## 手动步骤

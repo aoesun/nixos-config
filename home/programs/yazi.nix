@@ -5,13 +5,13 @@
   programs = {
     yazi = {
       enable = true;
-      enableZshIntegration = true;
+      enableFishIntegration = true;
       shellWrapperName = "y";
     };
 
     zoxide = {
       enable = true;
-      enableZshIntegration = true;
+      enableFishIntegration = true;
     };
   };
 

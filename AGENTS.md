@@ -7,7 +7,7 @@
 - 两台主机，输出名与 hostname 相同（`--flake .` 自动选中本机，`just build` 也按 hostname 选）：
   - `nixos`：VMware 客户机，运行在 laptop 的 Windows 上。
   - `laptop`：Dell 笔记本双系统。NixOS 独占 TOSHIBA 512G 盘（disko 按 by-id 寻址，因为 Windows 下 NVMe 编号变过）；Windows 和游戏盘在 SK hynix 1T 盘上，**NixOS 侧永远不要碰这块盘**。Windows 有自己的 ESP，systemd-boot 扫描不到，从 BIOS 的 F12 菜单进。显卡用 PRIME offload：niri 跑在 Intel 核显上，GTX 1650 只在 `nvidia-offload <命令>` 时启用。Windows 已设 `RealTimeIsUniversal=1`，两边都按 UTC 读硬件时钟。
-- 用户 `ryuk`，登录 Shell 为 zsh（保持 emacs keymap，不切 vi 模式；长命令用 `Ctrl+X Ctrl+E` 进 nvim 编辑），终端为 Ghostty。
+- 用户 `ryuk`，登录 Shell 为 fish（混合键位 `fish_hybrid_key_bindings`：打字时是默认的 emacs 键位，`Esc` 进 vi 普通模式；自定义绑定要在普通和 `-M insert` 两个模式里各写一遍；长命令用 `Alt+E` 进 nvim 编辑），提示符为 starship（配置和 fish 缩写都在 dotfiles），终端为 Ghostty。
 - 跟随 `nixos-unstable` 和 Home Manager `master`；`stateVersion` 仍是 `26.05`，不要改。
 - 桌面：只有 niri + Noctalia（KDE/Plasma 已彻底移除，不再保留桌面切换）。登录界面是 greetd + Noctalia Greeter，本机用软件渲染变通（见“踩过的坑”）。**只用 Wayland，不要提 X11 方案。**
 - `EDITOR` / `VISUAL` 为 `nvim`；GUI 编辑器是 Zed（命令 `zeditor`）。
@@ -99,7 +99,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - 不确定就明确说“我没有核实”，附上验证命令，不凭记忆下结论。包名、选项名、版本差异尤其要先查。
 - 修改已有定义时写明替换哪一段，并给出替换后的完整上下文；涉及 dotfiles 的改动要说明是否需要 rebuild。
 - 改动后给出验证方法，并说明失败时该看什么输出。
-- 给用户粘贴的 zsh 命令：URL 里的 `?` 要加引号，命令中间不要夹 `#` 注释。
+- 给用户粘贴的命令要符合 fish 语法：没有 heredoc，赋值用 `set`，未匹配的通配符会报错，URL 要加引号；依赖 bash 语法的写成 `bash -c '...'`。命令中间不要夹 `#` 注释。
 
 ## 踩过的坑
 
