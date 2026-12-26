@@ -151,6 +151,11 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - **`gvfsd-fuse` 开机崩溃，`~/.gvfs` 残留失效挂载**：等上游修复，不在本地处理。开机时 Home Manager 激活用 `dbus-run-session` 写 dconf，会在临时 D-Bus 会话里带起 gvfs 并挂载 `~/.gvfs`，会话一关就段错误。登录后的 `/run/user/1000/gvfs` 不受影响，但访问 `~/.gvfs` 会报 `Transport endpoint is not connected`；碍事时用 `fusermount3 -u ~/.gvfs` 卸载（未实测），下次开机还会出现。与 fuse2/fuse3 无关（已链接 libfuse3）。
   - gvfs：崩溃已修（https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/358 ，gnome-51 backport 为 !384），截至 2026-12-23 还没有包含它的发布版，1.62.0 仍有问题。
   - Home Manager：https://github.com/nix-community/home-manager/pull/10293 让激活时不再启动 gvfs，尚未合并。两边任一进入 `flake.lock` 后，用 `coredumpctl list` 和 `findmnt -t fuse.gvfsd-fuse` 复查，正常就删掉本条。
+- **Sunshine 串流到 Apple TV**（laptop，2026-12-26 加入，1080p60 已能串流）：用来看没有 App 的网站视频，先用 1080p60。捕获的是内屏实际画面，内屏只有 1080p，所以 Moonlight 选 4K 也只是放大。niri 26.04 不能创建虚拟输出（上游讨论 https://github.com/niri-wm/niri/discussions/3101 ）；确实需要 4K 时，备选是 headless sway（模拟键鼠会进 niri，操作方式要另想）或 4K 诱骗器。
+  - 连上就断开：日志里没有原因（`abort` 时丢掉了最后几行），要看 `coredumpctl info`。已查明是 iHD 用 quality level 0 或 3 编码 HEVC 时报 `internal encoding error`，用 ffmpeg 的 `hevc_vaapi -compression_level 0` 可复现；所以设 `vaapi_quality = "speed"`（7，实测 1080p 10-bit 约 180 fps）。更新驱动后可以复查。
+  - 合盖：原来会触发 logind 挂起而断流（锁屏是 Noctalia 睡前顺带做的）。`sunshine-lid-inhibit` 在 Sunshine 运行期间拦住合盖，所以看完要停掉 Sunshine，否则合盖不会睡眠。
+  - 画质：编码档位不是瓶颈，同码率下 `speed` 与 `quality` 的 SSIM 都是 0.970，H.264 为 0.959。用户觉得 1080p 放大到 4K 偏糊，要改善得有 4K 输出。
+  - 周期性破音：根因在 GL.iNet 路由器，不在本机。中继（Repeater）开着但找不到手机热点时，约每 36 秒扫描一次，扫 5G 的约 5 秒里延迟升到约 200 ms。在路由器后台终止中继即可；用过手机热点后要记得再终止。排查用 `ping -D -i 0.1 <网关>` 看有没有固定周期的尖峰，再和路由器的 `logread | grep gl-repeater` 对时间。Wi-Fi 省电已排除。
 - **以后可能做的**：音乐播放器（mpv 不支持滚动歌词）、Satty 标注、Snipaste 类截图工具、`xdg.mime.defaultApplications`。
 
 ## 维护本文件
