@@ -25,13 +25,25 @@ in
 
       settings.globalOptions.Behavior.showInputMethodInformationWhenFocusIn = "True";
 
-      # Super+Space instead of the default Ctrl+Space, which fish and other
-      # terminal programs use themselves.
-      settings.globalOptions."Hotkey/TriggerKeys"."0" = "Super+space";
+      settings.globalOptions.Hotkey = {
+        # Always toggle; by default, repeated presses may enumerate instead.
+        EnumerateWithTriggerKeys = "False";
+        # Super+Space moves only between Rime and Mozc.
+        EnumerateSkipFirst = "True";
+        # fcitx5 takes Left Shift by default; an empty list frees it so that
+        # Rime can toggle its own ASCII mode.
+        AltTriggerKeys = "";
+      };
 
-      # Right Shift temporarily switches to the English keyboard. fcitx5 takes
-      # Left Shift by default; freeing it lets Rime toggle its own ASCII mode.
-      settings.globalOptions."Hotkey/AltTriggerKeys"."0" = "Shift_R";
+      # Right Shift toggles between English and the last used input method. It
+      # is not an AltTriggerKey because those do nothing in a new window that
+      # is still in English.
+      settings.globalOptions."Hotkey/TriggerKeys"."0" = "Shift_R";
+
+      # From English, Super+Space returns to the last used input method. Once one
+      # is active, fcitx5 skips ActivateKeys and the enumeration below applies.
+      settings.globalOptions."Hotkey/ActivateKeys"."0" = "Super+space";
+      settings.globalOptions."Hotkey/EnumerateForwardKeys"."0" = "Super+space";
 
       settings.inputMethod = {
         "Groups/0" = {
