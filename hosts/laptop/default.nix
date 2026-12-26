@@ -8,6 +8,7 @@
   imports = [
     ./hardware-configuration.nix
     ./disko-config.nix
+    ./sunshine-virtual.nix
     ../../modules/core
     ../../modules/desktop
     ../../modules/home-manager.nix
