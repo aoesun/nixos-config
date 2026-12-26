@@ -25,6 +25,10 @@ in
 
       settings.globalOptions.Behavior.showInputMethodInformationWhenFocusIn = "True";
 
+      # Super+Space instead of the default Ctrl+Space, which fish and other
+      # terminal programs use themselves.
+      settings.globalOptions."Hotkey/TriggerKeys"."0" = "Super+space";
+
       settings.inputMethod = {
         "Groups/0" = {
           Name = "Default";
