@@ -29,6 +29,10 @@ in
       # terminal programs use themselves.
       settings.globalOptions."Hotkey/TriggerKeys"."0" = "Super+space";
 
+      # Right Shift temporarily switches to the English keyboard. fcitx5 takes
+      # Left Shift by default; freeing it lets Rime toggle its own ASCII mode.
+      settings.globalOptions."Hotkey/AltTriggerKeys"."0" = "Shift_R";
+
       settings.inputMethod = {
         "Groups/0" = {
           Name = "Default";
