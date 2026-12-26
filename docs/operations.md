@@ -1,6 +1,6 @@
 # 日常维护
 
-配置仓库位于 `~/nixos-config`，原生配置位于 `~/dotfiles`。`/etc/nixos` 不使用。
+配置仓库位于 `~/nixos-config`，原生配置位于 `~/dotfiles`。不使用 `/etc/nixos`。
 
 ## 命令入口
 
@@ -18,31 +18,31 @@
 | `just clean` / `just clean-all` | 删除 7 天前 / 全部非当前世代并回收 Store |
 | `just software list` | 列出可按需安装的软件与 coding agents |
 
-`just software <name>` 装进 `nix profile`，不随 rebuild 安装或更新。`packages/` 中的包由
+`just software <name>` 将软件安装到 `nix profile`，此类软件不随 rebuild 安装或更新。`packages/` 中的包由
 profile 引用，随 rebuild 安装。
 
 ## 修改流程
 
-1. 编辑 Nix 文件；新增的 `.nix` 文件先 `git add`，否则 flake 看不到。
+1. 编辑 Nix 文件；新增的 `.nix` 文件需先执行 `git add`，否则 flake 求值时不包含该文件。
 2. 改动结构、流程或约定时，同步更新 `docs/` 和 `AGENTS.md`。
-3. `just fmt`、`just check`，必要时用 `just diff` 查看闭包变化。
-4. `just test` 验证，再 `just switch`。
-5. 审阅 diff 后提交；同时改了 dotfiles 时先提交 dotfiles。
+3. 运行 `just fmt` 和 `just check`，必要时通过 `just diff` 查看闭包变化。
+4. 通过 `just test` 验证后，执行 `just switch`。
+5. 审阅 diff 后提交；涉及 dotfiles 的改动应先提交 dotfiles 仓库。
 
-更换登录界面或新增持久化路径时用 `just boot` 加重启，不用 `just test`。
+更换登录界面或新增持久化路径时，应执行 `just boot` 并重启，不应使用 `just test`。
 
 ## 修改 dotfiles
 
 已链接的文件不需要 rebuild：
 
-- niri：先运行 `niri validate`；保存后自动重载。
+- niri：保存后自动重载；修改后运行 `niri validate` 检查语法。
 - Noctalia：`config.toml` 热重载。
 - Rime：在 Fcitx5 菜单执行“重新部署”。缓存未更新时，备份后清理 Rime 的 `build/`，保留
   用户词库和同步目录。
-- Neovim：重启生效。新插件先加入 `home/programs/neovim.nix`。
+- Neovim：重启后生效。使用新插件前，需先将其加入 `home/programs/neovim.nix`。
 
 新增需要部署的文件时，在 Nix 中用 `config.lib.dotfiles.link` 增加链接并 rebuild。
-`nvim/lua/` 和 `navi/` 是整目录链接，其中新增文件无需改 Nix。
+`nvim/lua/` 和 `navi/` 是整目录链接，在其中新增文件无需修改 Nix 配置。
 
 ## 按需启动的服务
 
@@ -53,41 +53,41 @@ profile 引用，随 rebuild 安装。
 | Sunshine（1080p 内屏） | `systemctl --user start sunshine` | `systemctl --user stop sunshine` |
 | Sunshine（1440p 虚拟屏） | `systemctl --user start sunshine-virtual` | `systemctl --user stop sunshine-virtual` |
 
-防火墙规则始终存在，服务停止时这些端口没有程序监听。Sunshine 运行期间合盖不会睡眠，
-用完需要停止。
+防火墙规则始终生效；服务停止后，相应端口没有程序监听。Sunshine 运行期间合盖不会触发睡眠，
+使用完毕后应停止该服务。
 
 ## SSH 登录
 
-22 端口只接受公钥。添加长期使用的客户端：
+22 端口仅接受公钥认证。添加长期使用的客户端：
 
 1. 在客户端运行 `ssh-keygen -t ed25519`，得到 `~/.ssh/id_ed25519.pub`。
 2. 把公钥内容追加为 laptop 上 `~/.ssh/authorized_keys` 的一行（文件权限 0600）。
 3. 在客户端运行 `ssh ryuk@<laptop 的 IP>`。
 
-`ssh-copy-id` 首次添加时依赖密码登录，需要先启动下面的临时服务，并加上 `-p 2222`。`ssh-keygen -lf ~/.ssh/authorized_keys` 列出
-已授权的公钥。
+首次使用 `ssh-copy-id` 添加公钥时依赖密码认证，需先启动下述临时服务，并指定 `-p 2222`。
+已授权的公钥可通过 `ssh-keygen -lf ~/.ssh/authorized_keys` 查看。
 
-不适合存放密钥的电脑（例如工作电脑）临时用密码登录：
+对于不适合存放密钥的设备（例如工作电脑），可临时启用密码认证：
 
-1. 在 laptop 上运行 `sudo systemctl start sshd-password`，也可以从已授权的设备 SSH 进来执行。
+1. 在 laptop 上运行 `sudo systemctl start sshd-password`，也可通过已授权设备的 SSH 会话执行。
 2. 在客户端运行 `ssh -p 2222 ryuk@<laptop 的 IP>`。
-3. 用完运行 `sudo systemctl stop sshd-password`；不手动停止时，4 小时后不再接受新连接。停止服务
-   不会断开已有会话。
+3. 使用完毕后运行 `sudo systemctl stop sshd-password`。未手动停止时，服务在 4 小时后自动停止。
+   服务停止后不再接受新连接，已建立的会话不受影响。
 
 ## 更新软件与内核
 
 ```bash
-git status                    # 最好从干净工作区开始
+git status                    # 建议在工作区无未提交改动时更新
 just update                   # 只修改 flake.lock
 git diff -- flake.lock        # 确认输入仍指向预期分支
-just check && just diff       # 重点看内核、systemd、显卡驱动、桌面组件
-just test                     # 观察服务、网络与桌面
+just check && just diff       # 重点检查内核、systemd、显卡驱动、桌面组件
+just test                     # 检查服务、网络与桌面
 just switch
 ```
 
-内核、initrd、内核模块或 systemd/glibc 有重要变化时重启，并用 `uname -r` 确认。
+内核、initrd、内核模块或 systemd/glibc 发生重要变化时，需重启并通过 `uname -r` 确认内核版本。
 `systemctl --failed` 与 `journalctl -b -p err` 无异常后提交 `flake.lock`。
-建议每一到四周小步更新一次。
+建议每一至四周更新一次，以控制单次更新的变更范围。
 
 ## 回滚
 
@@ -95,9 +95,9 @@ just switch
 sudo nixos-rebuild switch --rollback
 ```
 
-也可以在 systemd-boot 菜单中选择旧世代（最多保留 5 项）。问题来自依赖更新时，用
-`git restore flake.lock`（未提交）或 `git revert`（已提交）恢复锁文件，避免下次重建再次
-选中问题版本。
+也可在 systemd-boot 菜单中选择旧世代（最多保留 5 项）。问题由依赖更新引起时，应使用
+`git restore flake.lock`（未提交）或 `git revert`（已提交）恢复锁文件，避免下次重建时再次
+使用存在问题的版本。
 
 ## 在其他发行版使用用户环境
 
@@ -110,13 +110,13 @@ cd ~/nixos-config
 nix run home-manager/master -- switch --flake .#ryuk        # 或 .#ryuk-tools
 ```
 
-standalone HM 不创建系统用户、不修改 `/etc/shells`，也不安装桌面和输入法框架。宿主需要
-自备 `ryuk` 用户、fish 登录 Shell，使用 GUI profile 时还需要图形会话和 Fcitx5 Rime。
-首次激活前先移走目标路径上的普通文件，避免与 HM 链接冲突。
+standalone HM 不创建系统用户、不修改 `/etc/shells`，也不安装桌面和输入法框架。宿主系统需预先
+提供 `ryuk` 用户和 fish 登录 Shell；使用 GUI profile 时，还需提供图形会话和 Fcitx5 Rime。
+首次激活前，应移走目标路径上已有的普通文件，避免与 HM 链接冲突。
 
 ## 手动步骤
 
 - Chromium 扩展的“允许在无痕模式下运行”：在 `chrome://extensions` 中逐个开启。桌面入口
-  默认以无痕模式启动，不开启则扩展不生效。
+  默认以无痕模式启动，未开启此选项时扩展不生效。
 - 新的 GitHub SSH 公钥需要添加到 GitHub 账户（私钥由 sops-nix 部署到
   `~/.ssh/id_ed25519`）。

@@ -8,8 +8,8 @@
 | `~/dotfiles` | 频繁编辑的原生配置（fish 缩写、starship、Neovim Lua、niri、Noctalia、Ghostty、yazi、mpv、Rime 补丁、navi cheats）和壁纸 |
 
 dotfiles 由 Home Manager 通过 Store 外符号链接接入（`home/modules/dotfiles.nix` 中的
-`config.lib.dotfiles.link`）。保存后不必创建新世代，由各程序自行重新加载；版本控制和回滚
-由 dotfiles 的 Git 历史负责。这些文件不在 Nix 闭包里，新机器激活前必须先克隆 `~/dotfiles`
+`config.lib.dotfiles.link`）。修改保存后无需创建新世代，由各程序重新加载；版本控制和回滚
+由 dotfiles 的 Git 历史负责。这些文件不属于 Nix 闭包，新机器激活配置前必须先克隆 `~/dotfiles`
 （`scripts/install-nixos` 会自动完成）。
 
 ## 分层
@@ -24,14 +24,14 @@ flake.nix                 输入、mkSystem / mkHome、输出
         └── home/users + home/profiles/* → home/programs/*
 ```
 
-- **机器差异只写在 host**：显卡、引导、zram、Disko 布局、是否启用 impermanence 都在
-  `hosts/<host>/`，`core` 不做机器假设。
-- **Home Manager 分三层**：`users/` 只放身份，`programs/` 放有实质配置的单个程序，
-  `profiles/` 负责组合。只有一行 `enable` 的程序直接写在 profile 里。
-- **HM 模块有两种用法**：NixOS 集成，以及 standalone 的 `homeConfigurations.ryuk`、
-  `ryuk-tools`。因此 `home/` 不能依赖 NixOS 选项。
+- **机器差异集中于 host**：显卡、引导、zram、Disko 布局、是否启用 impermanence 均在
+  `hosts/<host>/` 中声明，`core` 不包含针对特定机器的假设。
+- **Home Manager 分为三层**：`users/` 仅定义用户身份，`programs/` 存放具有实质配置的单个
+  程序，`profiles/` 负责组合。仅需 `enable` 的程序直接在 profile 中声明。
+- **HM 模块支持两种使用方式**：NixOS 集成，以及 standalone 的 `homeConfigurations.ryuk`、
+  `ryuk-tools`。因此 `home/` 不得依赖 NixOS 选项。
 
-## 只定义一次的值
+## 单一定义的值
 
 - 用户名：`flake.nix` 的 `username`，经 specialArgs 传给 NixOS 模块；路径从
   `config.users.users.${username}.home` 推导。
@@ -56,11 +56,11 @@ system    Btrfs, label=nixos
 
 - host 设置 `environment.persistence."/persist".enable = true` 后，
   `modules/core/impermanence.nix` 在 initrd 中把 `root` 恢复为 `root-blank`。
-- 需要跨重启的系统状态加入持久化清单；只属于某个服务的，写在该服务的模块里。
+- 需要跨重启的系统状态加入持久化清单；仅由某个服务使用的状态在该服务的模块中声明。
 - 回滚服务按 Btrfs label `nixos` 查找设备，Disko 布局必须保留这个 label 和
   `root-blank` 快照。
 
-只清空 `/`、完整保留 `/home` 是保守取舍：消除系统漂移，用户数据不需要逐项声明。
+该方案仅重置 `/`，完整保留 `/home`：既可消除系统状态漂移，又无需逐项声明用户数据。
 
 ## 状态版本
 

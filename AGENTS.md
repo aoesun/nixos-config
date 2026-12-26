@@ -87,7 +87,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - Commit message：英文 Conventional Commits，`type(scope): 祈使句`，主题行不超过 72 字符，正文写动机。不加任何 AI 署名。
 - 用户在 lazygit 里操作 git：给出要暂存的范围（按文件或按行），并附命令行等价写法。不擅自 commit / push，除非用户明确要求；不丢弃用户未提交的改动。
 - 不修改 `stateVersion`；不手改 `hardware-configuration.nix`；新增主机时不复用其他机器的硬件配置。
-- Nix 注释用英文、写“为什么”；`docs/` 用中文，只写理由和流程，不复述配置值；直接陈述事实，不写“本文说明……”这类自述。修改结构、流程或约定时同步 `docs/`。
+- Nix 注释用英文、写“为什么”；`docs/` 用中文，只写理由和流程，不复述配置值；使用书面语直接陈述事实，不用口语化表达，也不写“本文说明……”这类自述。修改结构、流程或约定时同步 `docs/`。
 
 ## 回答风格
 

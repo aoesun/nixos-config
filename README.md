@@ -17,8 +17,8 @@ flake.nix          输入、mkSystem / mkHome、全部输出
 hosts/laptop/      装配层、硬件设置与 Disko 布局
 modules/           core、desktop、services、Home Manager 接入层
 home/              users、programs、profiles、HM 辅助模块
-packages/          有定制的自有包
-software.just      按需装进 nix profile 的软件
+packages/          包含定制的自有软件包
+software.just      按需安装到 nix profile 的软件
 scripts/           安装与密钥恢复脚本
 secrets/           sops 密文与加密的 age 备份
 docs/              设计理由与操作流程
