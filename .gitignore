@@ -26,6 +26,8 @@ secrets/*.plain.yaml
 .vscode/
 .idea/
 *.swp
-*.kate-swp
 *~
 .DS_Store
+
+# Local task list
+/TODO.md

@@ -27,13 +27,11 @@
     # Also provides the ls, ll, la, lla and lt aliases; lt replaces `tree`.
     eza = {
       enable = true;
-      enableFishIntegration = true;
       icons = "auto";
     };
     fastfetch.enable = true;
     fzf = {
       enable = true;
-      enableFishIntegration = true;
     };
     git = {
       enable = true;

@@ -46,8 +46,8 @@ in
           # and other per-host identifiers; keep them stable across boots.
           "/var/lib/NetworkManager"
 
-          # State of DynamicUser services (e.g. mihomo's cache.db and geo
-          # data). systemd refuses to use this directory unless it is 0700.
+          # State of DynamicUser services. systemd refuses to use this
+          # directory unless it is 0700.
           {
             directory = "/var/lib/private";
             mode = "0700";

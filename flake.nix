@@ -2,11 +2,9 @@
   description = "Declarative NixOS hosts and a portable Home Manager environment";
 
   inputs = {
-    # nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
-      # url = "github:nix-community/home-manager/release-26.05";
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -45,6 +43,7 @@
     nix-packages = {
       url = "github:DanielTallon/nix-packages";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
     };
 
     rime-ice = {
@@ -138,8 +137,6 @@
     {
       # Output names match the hostnames, so `--flake .` selects the local one.
       nixosConfigurations = {
-        # VMware guest.
-        nixos = mkSystem ./hosts/nixos;
         # Dell laptop, dual-booting Windows from its second NVMe.
         laptop = mkSystem ./hosts/laptop;
       };

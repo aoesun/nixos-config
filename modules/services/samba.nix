@@ -1,4 +1,9 @@
-{ config, username, ... }:
+{
+  config,
+  lib,
+  username,
+  ...
+}:
 {
   services.samba = {
     enable = true;
@@ -23,6 +28,10 @@
       };
     };
   };
+
+  # Do not share at boot. Start and stop every Samba daemon on demand with
+  # `systemctl start samba.target` and `systemctl stop samba.target`.
+  systemd.targets.samba.wantedBy = lib.mkForce [ ];
 
   # Keep the machine SID and any smbpasswd accounts across root resets.
   # This is inert on hosts that do not enable impermanence.

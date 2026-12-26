@@ -44,7 +44,9 @@
 
   programs.localsend = {
     enable = true;
-    openFirewall = false;
+    # Open permanently: nothing answers unless the app is running, and it asks
+    # before accepting files.
+    openFirewall = true;
   };
 
 }

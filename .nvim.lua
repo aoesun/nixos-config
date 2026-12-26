@@ -8,11 +8,11 @@ vim.lsp.config("nixd", {
     nixd = {
       options = {
         nixos = {
-          expr = flake .. ".nixosConfigurations.nixos.options",
+          expr = flake .. ".nixosConfigurations.laptop.options",
         },
         home_manager = {
           expr = flake
-            .. ".nixosConfigurations.nixos.options.home-manager.users.type.getSubOptions []",
+            .. ".nixosConfigurations.laptop.options.home-manager.users.type.getSubOptions []",
         },
       },
     },

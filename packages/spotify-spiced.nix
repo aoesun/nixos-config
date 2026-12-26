@@ -16,8 +16,4 @@ spicetify-nix.lib.mkSpicetify pkgs {
   enabledCustomApps = with spicePkgs.apps; [
     marketplace
   ];
-
-  # Optional theme example. Uncomment both lines to enable it.
-  # theme = spicePkgs.themes.catppuccin;
-  # colorScheme = "mocha";
 }

@@ -60,7 +60,8 @@ read -r confirmation
 [[ "$confirmation" == "$disk" ]] || die "confirmation did not match; nothing was changed"
 
 printf '\nPartitioning, formatting, and mounting %s...\n' "$disk"
-nix run github:nix-community/disko/latest -- \
+# Use the Disko revision locked in flake.lock instead of the latest release.
+nix run --inputs-from "$repo_root" disko -- \
   --mode destroy,format,mount \
   --flake "$repo_root#$HOST"
 
