@@ -4,7 +4,13 @@
 
   # Provides the scratchpad that niri lacks; dotfiles/niri/config.kdl starts
   # niriusd and binds Mod+Grave / Mod+Shift+Grave to it.
-  home.packages = [ pkgs.nirius ];
+  home.packages = [
+    pkgs.nirius
+
+    # Keyboard-driven pointer. Wayland clients cannot grab global hotkeys, so
+    # dotfiles/niri/config.kdl binds its oneshot modes instead of a daemon.
+    pkgs.warpd
+  ];
 
   programs.noctalia = {
     enable = true;
@@ -19,4 +25,6 @@
 
   # Keep compositor configuration editable without rebuilding.
   xdg.configFile."niri/config.kdl".source = config.lib.dotfiles.link "niri/config.kdl";
+
+  xdg.configFile."warpd/config".source = config.lib.dotfiles.link "warpd/config";
 }

@@ -117,6 +117,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - **tmux-which-key**（tmux 目前已从配置移除，以后再用时参考）：在 Nix 下跑不起来。原因是每次启动都会重新生成只读的 `init.tmux`，或者尝试往 store 里写文件。备选方案是用 tmux 自带的 `display-menu` 写菜单，放进 dotfiles。
 - **首次安装的 `~/.ssh`**：sops-nix 以 root 创建 secret 的父目录，安装后 `~/.ssh` 属于 root，Home Manager 写不进 `~/.ssh/config`（读源码推断，未实测）。`scripts/install-nixos` 结尾已改回 ryuk；以后 secret 的 `path` 放进其他家目录时同样要处理。
 - **Loupe 里 SVG 的中日文显示成方框**：glycin 在 bwrap 沙箱里只为“最后一段是符号链接”的 fontconfig 路径重建原路径；NixOS 的 `/etc/fonts/conf.d` 是符号链接 `/etc/fonts` 下的真目录，沙箱里不存在，字体目录全部丢失，只剩 DejaVu。`packages/loupe.nix` 给 loupe 内嵌的 glycin-core 打了补丁（只要解析后路径不同就加 `--symlink`）。其他用 glycin 的程序（libglycin，GTK 等）没打，遇到再说。排查时打开 SVG 后看 `pgrep -a bwrap` 里有没有 `/etc/fonts/conf.d`。
+- **warpd**（键盘控制指针）：CapsLock 在 niri 的 xkb 选项里改成了修饰键 `ISO_Level3_Shift`，原功能是 `Ctrl+CapsLock`。normal 模式的 `c`（复制并退出）在 Wayland 下未实现，会直接报错退出。wl-kbptr 试用过（不能连续移动指针），用户决定不用。
 - **Luvus 更新**：不要用 `luvus update`，改用 `just update-input luvus`。保留 `inputs.nixpkgs.follows`（用户已决定）：上游没有二进制缓存，反正都要本地编译，跟随系统 nixpkgs 可以共用 Rust 工具链；代价是每次更新 nixpkgs 后会重新编译一次。
 - **UEFI 启动项**（Dell Inspiron 7590，BIOS 1.22.0）：
   - 只保留 NixOS（固件自动生成的 `UEFI: KBG40ZNS512G …`，名称由固件决定）和 `Windows Boot Manager`，失效的项已删，重启后没有再出现。
