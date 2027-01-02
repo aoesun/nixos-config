@@ -1,7 +1,5 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-mod software
-
 # List available recipes.
 default:
     @just --list
@@ -65,3 +63,7 @@ clean-all:
     nix profile wipe-history
     sudo nix profile wipe-history --profile /nix/var/nix/profiles/system
     nix store gc
+
+# Install Claude Code into the user profile; update it with `nix profile upgrade nix-claude-code`.
+claude-code:
+    nix profile add github:x-ryoppippi/nix-claude-code

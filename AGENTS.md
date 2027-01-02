@@ -26,7 +26,6 @@ home/modules/            # HM 辅助模块（dotfiles.nix：dotfiles.path 与链
 home/programs/<名字>.nix # 有实质配置的单个程序，由 profiles/gui.nix 或 tools.nix 导入
 home/profiles/           # 组合：tools（无 GUI）、gui、niri、default = tools + gui
 packages/                # 有定制的自有包（spotify-spiced），经 overlay 以 pkgs.<名字> 引用；loupe.nix、fragments.nix 是覆盖 nixpkgs 同名包的临时补丁，直接在 overlay 里用 prev 导入，不经 default.nix
-software.just            # `just software <name>`：按需装进 nix profile 的软件与 coding agents
 scripts/                 # 交互式安装 / 密钥脚本，需用户在终端运行
 secrets/                 # sops 密文与加密的 age 备份；.secrets/ 为明文（gitignored）
 ```
@@ -81,6 +80,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 ## 协作约定
 
 - **默认直接写进 Nix 配置**。只有用户说“先试用”时才用 `nix profile add`；长期使用的应用要进 `home.packages` 或系统配置（`nix profile` 里的应用不会登记进 `mimeinfo.cache`）。
+- 按需装进 `nix profile` 的软件只有一份清单：dotfiles 的 `navi/data/packages.yaml`，安装和试用共用。Claude Code 例外，用 `just claude-code` 安装，用 `nix profile upgrade nix-claude-code` 更新。
 - 系统级 → `modules/`；个人程序 → `home/`；机器专属 → `hosts/<host>`；频繁编辑的原生配置 → dotfiles。
 - 实验性改动用临时分支（`git switch -c try-xxx`），不满意就删掉。
 - 提交顺序：**先 dotfiles，再 nixos-config**，因为后者的链接指向前者的文件。

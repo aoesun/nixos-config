@@ -16,10 +16,10 @@
 | `just update` / `just update-input <name>` | 更新全部 / 单个 flake 输入 |
 | `just history` | 查看系统世代 |
 | `just clean` / `just clean-all` | 删除 7 天前 / 全部非当前世代并回收 Store |
-| `just software list` | 列出可按需安装的软件与 coding agents |
+| `just claude-code` | 安装 Claude Code 到 `nix profile`；更新用 `nix profile upgrade nix-claude-code` |
 
-`just software <name>` 将软件安装到 `nix profile`，此类软件不随 rebuild 安装或更新。`packages/` 中的包由
-profile 引用，随 rebuild 安装。
+其他按需软件通过 navi 安装到 `nix profile`，清单为 `~/dotfiles/navi/data/packages.yaml`。
+`nix profile` 中的软件不随 rebuild 安装或更新；`packages/` 中的包由 profile 引用，随 rebuild 安装。
 
 ## 修改流程
 
