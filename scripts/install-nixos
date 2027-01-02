@@ -4,11 +4,10 @@ set -Eeuo pipefail
 
 readonly NIXOS_REPOSITORY="git@github.com:aoesun/nixos-config.git"
 readonly DOTFILES_REPOSITORY="git@github.com:aoesun/dotfiles.git"
-# Public, and the ISO has no SSH key yet, so clone over HTTPS.
-readonly DOTFILES_CLONE_URL="https://github.com/aoesun/dotfiles.git"
 readonly TARGET_ROOT="/mnt"
 readonly ENCRYPTED_AGE_KEY="secrets/age-key.txt.age"
 readonly SOPS_AGE_KEY="persist/var/lib/sops-nix/key.txt"
+readonly SOPS_FILE="secrets/secrets.yaml"
 
 # The flake output to install, e.g. `scripts/install-nixos laptop`.
 readonly HOST="${1:?usage: install-nixos <host>}"
@@ -53,7 +52,36 @@ disk="$(readlink -f -- "$disk")"
 
 [[ -b "$disk" ]] || die "$disk is not a block device"
 
-printf 'The following disk will be erased completely:\n\n'
+# Everything that needs a passphrase, a key, or the network to GitHub happens
+# before the disk is touched, so a failure here changes nothing. On the ISO the
+# staging directory lives in RAM.
+staging="$(mktemp -d)"
+trap 'rm -rf -- "$staging"' EXIT
+
+printf 'Decrypting the sops age identity for the installed system...\n'
+nix shell nixpkgs#age --command \
+  age --decrypt \
+    --output "$staging/age-key.txt" \
+    "$repo_root/$ENCRYPTED_AGE_KEY"
+
+# The dotfiles repository is private. Borrow the GitHub key that sops-nix will
+# install on the new system, and trust only the host key pinned there.
+printf '\nCloning the editable dotfiles working tree...\n'
+SOPS_AGE_KEY_FILE="$staging/age-key.txt" \
+  nix shell nixpkgs#sops --command \
+    sops --decrypt --extract '["github"]["ssh-private-key"]' \
+      --output "$staging/github-key" \
+      "$repo_root/$SOPS_FILE"
+chmod 0600 "$staging/github-key"
+github_host_key="$(nix eval --raw \
+  "$repo_root#nixosConfigurations.$HOST.config.programs.ssh.knownHosts.\"github.com\".publicKey")" || \
+  die "cannot evaluate GitHub's pinned host key"
+printf 'github.com %s\n' "$github_host_key" > "$staging/known_hosts"
+GIT_SSH_COMMAND="ssh -F /dev/null -i $staging/github-key -o IdentitiesOnly=yes -o UserKnownHostsFile=$staging/known_hosts -o StrictHostKeyChecking=yes" \
+  git clone "$DOTFILES_REPOSITORY" "$staging/dotfiles" || \
+  die "cannot clone $DOTFILES_REPOSITORY; nothing was changed"
+
+printf '\nThe following disk will be erased completely:\n\n'
 lsblk -o NAME,PATH,SIZE,MODEL,TYPE,FSTYPE,MOUNTPOINTS "$disk"
 printf '\nType the exact device path (%s) to continue: ' "$disk"
 read -r confirmation
@@ -72,17 +100,9 @@ mountpoint -q "$TARGET_ROOT/persist" || die "$TARGET_ROOT/persist was not mounte
 
 install -d -m 0755 "$TARGET_ROOT/home/ryuk"
 
-printf '\nDecrypting the sops age identity for the installed system...\n'
 install -d -m 0700 "$TARGET_ROOT/$(dirname "$SOPS_AGE_KEY")"
-nix shell nixpkgs#age --command \
-  age --decrypt \
-    --output "$TARGET_ROOT/$SOPS_AGE_KEY" \
-    "$repo_root/$ENCRYPTED_AGE_KEY"
-chmod 0600 "$TARGET_ROOT/$SOPS_AGE_KEY"
-
-printf '\nCloning the editable dotfiles working tree...\n'
-git clone "$DOTFILES_CLONE_URL" "$TARGET_ROOT/home/ryuk/dotfiles"
-git -C "$TARGET_ROOT/home/ryuk/dotfiles" remote set-url origin "$DOTFILES_REPOSITORY"
+install -m 0600 "$staging/age-key.txt" "$TARGET_ROOT/$SOPS_AGE_KEY"
+cp -a "$staging/dotfiles" "$TARGET_ROOT/home/ryuk/dotfiles"
 
 # Detect this machine's hardware now that the installer runs on it. Disko owns
 # the file systems, so leave them out. Commit the result after the first boot.

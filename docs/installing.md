@@ -93,11 +93,14 @@ ls -l /dev/disk/by-id
 
 脚本依次执行：
 
-1. 显示目标盘，仅在输入完整设备路径确认后清除磁盘；
-2. 用 `flake.lock` 锁定的 Disko 分区、格式化、挂载，并创建 `root-blank` 快照；
-3. 要求输入 age 私钥的备份口令，把私钥解密到新系统的 `/persist`；
-4. 克隆 `~/dotfiles`，重新生成 `hardware-configuration.nix`，复制当前配置仓库；
-5. 安装 NixOS 和 systemd-boot，修正两个仓库与 `~/.ssh` 的所有权。
+1. 要求输入 age 私钥的备份口令，用它解出 GitHub SSH 私钥，把私有仓库 dotfiles 克隆到内存；
+2. 显示目标盘，仅在输入完整设备路径确认后清除磁盘；
+3. 用 `flake.lock` 锁定的 Disko 分区、格式化、挂载，并创建 `root-blank` 快照；
+4. 把 age 私钥写入新系统的 `/persist`，放置 `~/dotfiles`；
+5. 重新生成 `hardware-configuration.nix`，复制当前配置仓库；
+6. 安装 NixOS 和 systemd-boot，修正两个仓库与 `~/.ssh` 的所有权。
+
+口令错误、SSH 公钥已从 GitHub 账户移除或网络不通时，脚本在第 1 步退出，磁盘不受影响。
 
 输出 `Installation completed successfully.` 后，重启并移除安装介质。
 

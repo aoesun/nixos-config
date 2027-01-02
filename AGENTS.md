@@ -74,6 +74,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - 标准流程：`just fmt` → `just check` → `just test`（临时激活，重启回旧世代）→ 满意再 `just switch`。`test` / `switch` / `boot` / `clean*` 交给用户执行。
 - 新建的 `.nix` 文件先 `git add`，否则 flake 看不到。
 - 安装用 `scripts/install-nixos <host>`，它会在目标机上重新生成 `hardware-configuration.nix`，装完后提交生成的版本。新主机装机前先放占位文件，让配置能求值。
+- dotfiles 是私有仓库（放有浏览器插件配置等隐私内容，凭据仍不许提交），nixos-config 保持公开，因为 ISO 里要匿名克隆它。安装脚本在清盘前用 sops 里的 GitHub 私钥克隆 dotfiles，所以这把公钥不能从 GitHub 账户移除。
 - 纯重构用 `nix eval --raw .#nixosConfigurations.laptop.config.system.build.toplevel.drvPath` 前后对比，drvPath 不变即行为不变。
 - 核实选项是否存在：`nix eval .#nixosConfigurations.laptop.options.<路径>.description`；包名先 `nix search` 确认。
 

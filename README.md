@@ -7,7 +7,7 @@
 - 输入法：Fcitx5 + Rime（雾凇拼音数据，自然码双拼）+ Mozc
 - 存储：Disko 声明的 Btrfs 子卷；impermanence 在每次启动时重置 `/`
 - 密钥：sops-nix + age
-- 原生配置：独立仓库 [`aoesun/dotfiles`](https://github.com/aoesun/dotfiles)，通过 Store 外
+- 原生配置：独立的私有仓库 [`aoesun/dotfiles`](https://github.com/aoesun/dotfiles)，通过 Store 外
   符号链接接入
 
 ## 结构

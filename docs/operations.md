@@ -107,10 +107,11 @@ sudo nixos-rebuild switch --rollback
 
 ## 在其他发行版使用用户环境
 
-安装 Nix 并启用 flakes，把两个仓库克隆到固定位置：
+安装 Nix 并启用 flakes，把两个仓库克隆到固定位置。dotfiles 是私有仓库，需先在该机器上配置可访问它的
+GitHub SSH 密钥：
 
 ```bash
-git clone https://github.com/aoesun/dotfiles ~/dotfiles
+git clone git@github.com:aoesun/dotfiles.git ~/dotfiles
 git clone https://github.com/aoesun/nixos-config ~/nixos-config
 cd ~/nixos-config
 nix run home-manager/master -- switch --flake .#ryuk        # 或 .#ryuk-tools
