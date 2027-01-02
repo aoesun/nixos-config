@@ -56,6 +56,12 @@ profile 引用，随 rebuild 安装。
 防火墙规则始终生效；服务停止后，相应端口没有程序监听。Sunshine 运行期间合盖不会触发睡眠，
 使用完毕后应停止该服务。
 
+Moonlight 每次连接时，Sunshine 都会把系统默认输出改为 `sink-sunshine-stereo`，所有程序的声音随之转到电视。
+若只需把部分程序的声音送到电视，连接后在 `wiremix` 中操作：
+
+1. 在 Output Devices 页选中 Speaker，按 `d` 恢复为默认输出。
+2. 在 Playback 页选中目标程序，按 `c`，选择 `sink-sunshine-stereo`。
+
 ## SSH 登录
 
 22 端口仅接受公钥认证。添加长期使用的客户端：

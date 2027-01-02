@@ -127,6 +127,7 @@ just home [ryuk-tools]  # 构建 standalone HM profile
 - **Sunshine 串流到 Apple TV**（laptop，2026-12-26 加入，1080p60 已能串流）：用来看没有 App 的网站视频，先用 1080p60。1080p 服务（`sunshine`）捕获内屏画面，在 Moonlight 选 4K 也只是放大；要更高分辨率用 `sunshine-virtual`（见下）。两个服务互斥，共用端口和配对。
   - 连上就断开：日志里没有原因（`abort` 时丢掉了最后几行），要看 `coredumpctl info`。已查明是 iHD 用 quality level 0 或 3 编码 HEVC 时报 `internal encoding error`，用 ffmpeg 的 `hevc_vaapi -compression_level 0` 可复现；所以设 `vaapi_quality = "speed"`（7，实测 1080p 10-bit 约 180 fps）。更新驱动后可以复查。
   - 合盖：原来会触发 logind 挂起而断流（锁屏是 Noctalia 睡前顺带做的）。`sunshine-lid-inhibit` 在 Sunshine 运行期间拦住合盖，所以看完要停掉 Sunshine，否则合盖不会睡眠。
+  - 音频：Moonlight 连接时 Sunshine 会把默认输出换成 `sink-sunshine-stereo`，没有关闭选项（`audio_sink` 也会被设为默认）；但它固定录这个 sink，不跟随默认输出，所以连接后可以改回扬声器，再用 wiremix 逐个指定程序（读源码得出，未完整实测）。只能按音频流分，同一个 Chromium 实例的窗口无法自动区分。用户选择手动分流，不做自动服务。
   - 画质：编码档位不是瓶颈，同码率下 `speed` 与 `quality` 的 SSIM 都是 0.970，H.264 为 0.959。用户觉得 1080p 放大到 4K 偏糊，所以做了下面的虚拟屏方案。
   - 周期性破音：根因在 GL.iNet 路由器，不在本机。中继（Repeater）开着但找不到手机热点时，约每 36 秒扫描一次，扫 5G 的约 5 秒里延迟升到约 200 ms。在路由器后台终止中继即可；用过手机热点后要记得再终止。排查用 `ping -D -i 0.1 <网关>` 看有没有固定周期的尖峰，再和路由器的 `logread | grep gl-repeater` 对时间。Wi-Fi 省电已排除。
   - 虚拟屏（`hosts/laptop/sunshine-virtual.nix`，2026-12-26，默认 1440p60，用户在 Apple TV 上试过后选定）：niri 26.04 不能创建虚拟输出，所以用内核的 vkms 提供 `Virtual-1`，niri 把它当普通显示器。本机 Moonlight 实测：4K30 约 29 fps，4K60 只有约 28 fps，1440p60 能跑满。

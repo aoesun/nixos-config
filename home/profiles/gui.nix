@@ -15,6 +15,7 @@
     zed-editor
     loupe
     fragments
+    wiremix
   ];
 
   programs.ghostty.enable = true;
@@ -34,4 +35,5 @@
   # Keep Ghostty's frequently edited settings outside the Nix store so they
   # can be reloaded without creating a new Home Manager or system generation.
   xdg.configFile."ghostty/config.ghostty".source = config.lib.dotfiles.link "ghostty/config.ghostty";
+  xdg.configFile."wiremix/wiremix.toml".source = config.lib.dotfiles.link "wiremix/wiremix.toml";
 }

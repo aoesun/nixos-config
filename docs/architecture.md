@@ -5,7 +5,7 @@
 | 仓库 | 职责 |
 | --- | --- |
 | `~/nixos-config` | 程序与依赖、系统服务、用户环境的组合方式 |
-| `~/dotfiles` | 频繁编辑的原生配置（fish 缩写、starship、Neovim Lua、niri、Noctalia、Ghostty、yazi、mpv、Rime 补丁、navi cheats）和壁纸 |
+| `~/dotfiles` | 频繁编辑的原生配置（fish 缩写、starship、Neovim Lua、niri、Noctalia、Ghostty、yazi、mpv、wiremix、Rime 补丁、navi cheats）和壁纸 |
 
 dotfiles 由 Home Manager 通过 Store 外符号链接接入（`home/modules/dotfiles.nix` 中的
 `config.lib.dotfiles.link`）。修改保存后无需创建新世代，由各程序重新加载；版本控制和回滚
