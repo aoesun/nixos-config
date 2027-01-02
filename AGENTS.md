@@ -25,7 +25,7 @@ home/users/              # 只放用户身份与 stateVersion
 home/modules/            # HM 辅助模块（dotfiles.nix：dotfiles.path 与链接函数）
 home/programs/<名字>.nix # 有实质配置的单个程序，由 profiles/gui.nix 或 tools.nix 导入
 home/profiles/           # 组合：tools（无 GUI）、gui、niri、default = tools + gui
-packages/                # 有定制的自有包（spotify-spiced），经 overlay 以 pkgs.<名字> 引用；loupe.nix 是覆盖 nixpkgs 同名包的补丁，直接在 overlay 里用 prev 导入，不经 default.nix
+packages/                # 有定制的自有包（spotify-spiced），经 overlay 以 pkgs.<名字> 引用；loupe.nix、fragments.nix 是覆盖 nixpkgs 同名包的临时补丁，直接在 overlay 里用 prev 导入，不经 default.nix
 software.just            # `just software <name>`：按需装进 nix profile 的软件与 coding agents
 scripts/                 # 交互式安装 / 密钥脚本，需用户在终端运行
 secrets/                 # sops 密文与加密的 age 备份；.secrets/ 为明文（gitignored）
