@@ -38,6 +38,9 @@ let
   '';
 in
 {
+  # The virtual monitor has no panel of its own; this shows it in a window.
+  environment.systemPackages = [ pkgs.wl-mirror ];
+
   # Loaded on demand rather than at boot, so that the greeter never sees the
   # extra monitor. It stays loaded afterwards; niri just turns the output off.
   systemd.services.virtual-display = {
